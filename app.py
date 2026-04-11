@@ -91,6 +91,20 @@ def _format_quality_badge(audit: dict) -> tuple[str, str, str, str]:
     return audit["label"], sample_rate_label, missing_label, inferred_label
 
 
+@st.cache_data(show_spinner=False)
+def _dataframe_to_csv_bytes(df: pd.DataFrame) -> bytes:
+    return df.to_csv(index=False).encode("utf-8")
+
+
+def _build_processed_export_name(uploaded_file) -> str:
+    if uploaded_file is not None and getattr(uploaded_file, "name", ""):
+        base_name = Path(uploaded_file.name).stem
+    else:
+        base_name = "synthetic_telemetry"
+    safe_name = "".join(ch if ch.isalnum() or ch in "-_" else "_" for ch in base_name).strip("_")
+    return f"{safe_name or 'telemetry'}_processed.csv"
+
+
 def _build_live_features(df: pd.DataFrame, anomaly_threshold: float) -> pd.DataFrame:
     telemetry = df.copy().sort_values("time").reset_index(drop=True)
 
@@ -1877,6 +1891,17 @@ with air_col2:
     )
 
 st.markdown("#### LIVE FEATURE DATAFRAME")
+download_col, export_info_col = st.columns([1.2, 2.8], vertical_alignment="center")
+with download_col:
+    st.download_button(
+        "Download Processed CSV",
+        data=_dataframe_to_csv_bytes(data),
+        file_name=_build_processed_export_name(uploaded_file),
+        mime="text/csv",
+        use_container_width=True,
+    )
+with export_info_col:
+    st.caption("Exports the processed telemetry stream with derived anomaly fields, confidence, and risk labels.")
 st.dataframe(
     data[
         [
