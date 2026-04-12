@@ -8,12 +8,12 @@ FalconEye is a flight telemetry diagnostics system with:
 - deployment-ready container infrastructure.
 
 It now ships with two UI surfaces:
-- `app.py`: the original Streamlit dashboard for local/docker use.
+- `app.py`: the root Flask entrypoint for Vercel.
+- `streamlit_app.py`: the original Streamlit dashboard for local/docker use.
 - `server.py`: a Flask dashboard that is routable on Vercel at `/`.
 
-For Vercel deployments, the repo uses zero-config Flask support and an explicit
-`pyproject.toml` script entry pointing to `server:app`. This avoids ambiguity
-with the separate Streamlit `app.py`.
+For Vercel deployments, the repo now uses the canonical zero-config Flask
+entrypoint at `app.py`, which removes ambiguity with the separate Streamlit UI.
 
 ## Core Improvements
 
@@ -47,9 +47,9 @@ with the separate Streamlit `app.py`.
 
 ## Project Layout
 
-- `app.py`: Streamlit UI and visualization.
+- `app.py`: canonical Vercel Flask entrypoint.
+- `streamlit_app.py`: Streamlit UI and visualization.
 - `server.py`: Vercel-compatible Flask dashboard.
-- `pyproject.toml`: explicit Vercel Flask app entrypoint (`server:app`).
 - `engine.py`: temporal simulation + explainable anomaly engine.
 - `stream_processor.py`: real-time ingestion and schema-safe normalization.
 - `falconeye_core.py`: shared telemetry preparation and feature engineering helpers.
@@ -62,21 +62,22 @@ with the separate Streamlit `app.py`.
 
 ```bash
 pip install -r requirements.txt
-streamlit run app.py
+streamlit run streamlit_app.py
 ```
 
 ## Local Vercel Surface
 
 ```bash
-flask --app server run
+flask --app app run
 ```
 
 Then open `http://127.0.0.1:5000`.
 
 ## Vercel Note
 
-No `vercel.json` routing override is required for the Flask surface. Vercel's
-current Flask support handles routing automatically.
+No `vercel.json` routing override or custom app script is required for the
+Flask surface. Vercel's current Flask support handles routing automatically
+when `app.py` exposes the Flask app.
 
 ## Run Tests
 
