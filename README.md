@@ -11,6 +11,10 @@ It now ships with two UI surfaces:
 - `app.py`: the original Streamlit dashboard for local/docker use.
 - `server.py`: a Flask dashboard that is routable on Vercel at `/`.
 
+For Vercel deployments, the repo uses zero-config Flask support and an explicit
+`pyproject.toml` script entry pointing to `server:app`. This avoids ambiguity
+with the separate Streamlit `app.py`.
+
 ## Core Improvements
 
 1. Temporal modeling
@@ -45,6 +49,7 @@ It now ships with two UI surfaces:
 
 - `app.py`: Streamlit UI and visualization.
 - `server.py`: Vercel-compatible Flask dashboard.
+- `pyproject.toml`: explicit Vercel Flask app entrypoint (`server:app`).
 - `engine.py`: temporal simulation + explainable anomaly engine.
 - `stream_processor.py`: real-time ingestion and schema-safe normalization.
 - `falconeye_core.py`: shared telemetry preparation and feature engineering helpers.
@@ -67,6 +72,11 @@ flask --app server run
 ```
 
 Then open `http://127.0.0.1:5000`.
+
+## Vercel Note
+
+No `vercel.json` routing override is required for the Flask surface. Vercel's
+current Flask support handles routing automatically.
 
 ## Run Tests
 
