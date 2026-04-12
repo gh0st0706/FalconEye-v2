@@ -7,6 +7,10 @@ FalconEye is a flight telemetry diagnostics system with:
 - robust CSV normalization,
 - deployment-ready container infrastructure.
 
+It now ships with two UI surfaces:
+- `app.py`: the original Streamlit dashboard for local/docker use.
+- `server.py`: a Flask dashboard that is routable on Vercel at `/`.
+
 ## Core Improvements
 
 1. Temporal modeling
@@ -40,10 +44,13 @@ FalconEye is a flight telemetry diagnostics system with:
 ## Project Layout
 
 - `app.py`: Streamlit UI and visualization.
+- `server.py`: Vercel-compatible Flask dashboard.
 - `engine.py`: temporal simulation + explainable anomaly engine.
 - `stream_processor.py`: real-time ingestion and schema-safe normalization.
+- `falconeye_core.py`: shared telemetry preparation and feature engineering helpers.
 - `test_engine.py`: engine behavior tests.
 - `test_stream_processor.py`: ingestion/normalization tests.
+- `test_server.py`: Vercel route tests.
 - `Dockerfile`, `docker-compose.yml`: deployment assets.
 
 ## Local Run
@@ -52,6 +59,14 @@ FalconEye is a flight telemetry diagnostics system with:
 pip install -r requirements.txt
 streamlit run app.py
 ```
+
+## Local Vercel Surface
+
+```bash
+flask --app server run
+```
+
+Then open `http://127.0.0.1:5000`.
 
 ## Run Tests
 

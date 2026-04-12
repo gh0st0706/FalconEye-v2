@@ -1,0 +1,8 @@
+{
+  "$schema": "https://openapi.vercel.sh/vercel.json",
+  "functions": {
+    "server.py": {
+      "excludeFiles": "{assets/**,Dockerfile,docker-compose.yml,README.md,app.py,test_*.py,__pycache__/**,Untitled design (2).png}"
+    }
+  }
+}
